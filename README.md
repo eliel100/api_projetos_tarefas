@@ -27,6 +27,24 @@ Esse relacionamento caracteriza uma associação do tipo um-para-muitos (1:N).
 
 ---
 
+Evolução do projeto
+Versão 1.0.0
+CRUD de projetos e tarefas
+Integração com PostgreSQL
+Sem autenticação
+
+Versão 2.0.0
+Implementação de autenticação JWT
+Middleware de proteção de rotas
+Usuário fixo para login
+
+Versão 3.0.0 (Atual)
+Cadastro de usuários no banco de dados
+Login consultando usuários persistidos
+Senhas armazenadas com hash usando bcrypt
+JWT gerado a partir do usuário autenticado
+Rotas protegidas funcionando corretamente
+
 ## 🚀 Como executar o projeto localmente
 
 ## 1. Clonar o repositório
@@ -64,10 +82,56 @@ npm run dev
 
 # Para acessar a documentação do Swagger acesse: http://localhost:3000/api-docs
 
-# O usuario padrão utilizado na versão 2 deste projeto é : 
+#O projeto está atualmente na fase 3 em desenvolvimento e testes.
+Antes de realizar login, é necessário cadastrar um usuário:
+
+Endpoint:
+POST /usuarios
+Exemplo:
 {
-  "username": "admin",
+  "username": "eliel",
   "password": "123456"
 }
 
-#O projeto está atualmente na fase 3 em desenvolvimento e testes
+# Endpoint:
+POST /auth/login
+Exemplo:
+{
+  "username": "eliel",
+  "password": "123456"
+}
+Retorno:
+{
+  "message": "Login realizado com sucesso",
+  "token": "SEU_TOKEN"
+}
+
+# Após o login, o token deve ser enviado nas requisições protegidas:
+
+Authorization: Bearer SEU_TOKEN
+
+# Rotas da API
+ Autenticação
+Método	Rota	Descrição
+POST	/auth/login	Realiza login e retorna token
+
+ Usuários
+Método	Rota	Descrição
+POST	/usuarios	Cadastra um novo usuário
+GET	/usuarios	Lista usuários cadastrados
+
+ Projetos
+Método	Rota	Protegida	Descrição
+GET	/projetos	❌ Não	Lista todos os projetos
+GET	/projetos/:id	❌ Não	Busca projeto por ID
+POST	/projetos	✅ Sim	Cria um projeto
+PUT	/projetos/:id	✅ Sim	Atualiza um projeto
+DELETE	/projetos/:id	✅ Sim	Remove um projeto
+
+ Tarefas
+Método	Rota	Protegida	Descrição
+GET	/tarefas	❌ Não	Lista todas as tarefas
+GET	/tarefas/:id	❌ Não	Busca tarefa por ID
+POST	/tarefas	✅ Sim	Cria uma tarefa
+PUT	/tarefas/:id	✅ Sim	Atualiza uma tarefa
+DELETE	/tarefas/:id	✅ Sim	Remove uma tarefa

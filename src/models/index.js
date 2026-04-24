@@ -1,5 +1,6 @@
 const Projeto = require('./Projeto');
 const Tarefa = require('./Tarefa');
+const Usuario = require('./Usuario');
 
 Projeto.hasMany(Tarefa, {
   foreignKey: 'projetoId',
@@ -15,5 +16,6 @@ Tarefa.belongsTo(Projeto, {
 
 module.exports = {
   Projeto,
-  Tarefa
+  Tarefa,
+  Usuario
 };

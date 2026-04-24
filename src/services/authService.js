@@ -1,14 +1,26 @@
 const jwt = require('jsonwebtoken');
+const bcrypt = require('bcrypt');
+const usuarioRepository = require('../repositories/usuarioRepository');
 require('dotenv').config();
 
 const login = async (username, password) => {
-  const usuarioFixo = {
-    id: 1,
-    username: 'admin',
-    password: '123456'
-  };
+  if (!username || !password) {
+    const erro = new Error('Username e password são obrigatórios');
+    erro.status = 400;
+    throw erro;
+  }
 
-  if (username !== usuarioFixo.username || password !== usuarioFixo.password) {
+  const usuario = await usuarioRepository.buscarPorUsername(username);
+
+  if (!usuario) {
+    const erro = new Error('Usuário ou senha inválidos');
+    erro.status = 401;
+    throw erro;
+  }
+
+  const senhaValida = await bcrypt.compare(password, usuario.password);
+
+  if (!senhaValida) {
     const erro = new Error('Usuário ou senha inválidos');
     erro.status = 401;
     throw erro;
@@ -16,8 +28,8 @@ const login = async (username, password) => {
 
   const token = jwt.sign(
     {
-      id: usuarioFixo.id,
-      username: usuarioFixo.username
+      id: usuario.id,
+      username: usuario.username
     },
     process.env.JWT_SECRET,
     {

@@ -5,6 +5,7 @@ const YAML = require('yamljs');
 const projetoRoutes = require('./routes/projetoRoutes');
 const tarefaRoutes = require('./routes/tarefaRoutes');
 const authRoutes = require('./routes/authRoutes');
+const usuarioRoutes = require('./routes/usuarioRoutes');
 const errorHandler = require('./middlewares/errorHandler');
 
 const app = express();
@@ -19,6 +20,7 @@ app.get('/', (req, res) => {
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 app.use('/auth', authRoutes);
+app.use('/usuarios', usuarioRoutes);
 app.use('/projetos', projetoRoutes);
 app.use('/tarefas', tarefaRoutes);
 

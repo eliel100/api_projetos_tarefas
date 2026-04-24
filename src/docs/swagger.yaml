@@ -1,14 +1,21 @@
 openapi: 3.0.0
 info:
   title: API de Projetos e Tarefas
-  version: 1.0.0
-  description: API RESTful para gerenciamento de projetos e tarefas
+  version: 3.0.0
+  description: |
+    API RESTful para gerenciamento de projetos, tarefas e usuários.
+
+    Evolução:
+    - 1.0.0: CRUD básico
+    - 2.0.0: JWT com usuário fixo
+    - 3.0.0: Cadastro de usuários + login via banco
 
 servers:
   - url: http://localhost:3000
 
 tags:
   - name: Auth
+  - name: Usuarios
   - name: Projetos
   - name: Tarefas
 
@@ -20,21 +27,47 @@ components:
       bearerFormat: JWT
 
   schemas:
-    Projeto:
+
+    UsuarioInput:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          example: eliel
+        password:
+          type: string
+          example: 123456
+
+    UsuarioResponse:
       type: object
       properties:
         id:
           type: integer
           example: 1
+        username:
+          type: string
+          example: eliel
+        createdAt:
+          type: string
+          example: 2026-04-24T10:00:00.000Z
+        updatedAt:
+          type: string
+          example: 2026-04-24T10:00:00.000Z
+
+    Projeto:
+      type: object
+      properties:
+        id:
+          type: integer
         nome:
           type: string
-          example: Projeto TCC
         descricao:
           type: string
-          example: Sistema para gerenciamento acadêmico
         status:
           type: string
-          example: Em andamento
 
     ProjetoInput:
       type: object
@@ -45,35 +78,26 @@ components:
       properties:
         nome:
           type: string
-          example: Projeto TCC
         descricao:
           type: string
-          example: Sistema para gerenciamento acadêmico
         status:
           type: string
-          example: Em andamento
 
     Tarefa:
       type: object
       properties:
         id:
           type: integer
-          example: 1
         titulo:
           type: string
-          example: Criar documentação
         descricao:
           type: string
-          example: Montar a documentação inicial da API
         status:
           type: string
-          example: Pendente
         prioridade:
           type: string
-          example: Alta
         projetoId:
           type: integer
-          example: 1
 
     TarefaInput:
       type: object
@@ -86,19 +110,14 @@ components:
       properties:
         titulo:
           type: string
-          example: Criar documentação
         descricao:
           type: string
-          example: Montar a documentação inicial da API
         status:
           type: string
-          example: Pendente
         prioridade:
           type: string
-          example: Alta
         projetoId:
           type: integer
-          example: 1
 
     LoginInput:
       type: object
@@ -108,22 +127,48 @@ components:
       properties:
         username:
           type: string
-          example: admin
         password:
           type: string
-          example: 123456
 
     LoginResponse:
       type: object
       properties:
         message:
           type: string
-          example: Login realizado com sucesso
         token:
           type: string
-          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 paths:
+
+  /usuarios:
+    post:
+      tags:
+        - Usuarios
+      summary: Cadastra um novo usuário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioInput'
+      responses:
+        '201':
+          description: Usuário criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioResponse'
+        '400':
+          description: Dados inválidos ou usuário já existe
+
+    get:
+      tags:
+        - Usuarios
+      summary: Lista usuários cadastrados
+      responses:
+        '200':
+          description: Lista de usuários
+
   /auth/login:
     post:
       tags:
@@ -153,6 +198,7 @@ paths:
       responses:
         '200':
           description: Lista de projetos
+
     post:
       tags:
         - Projetos
@@ -167,9 +213,7 @@ paths:
               $ref: '#/components/schemas/ProjetoInput'
       responses:
         '201':
-          description: Projeto criado com sucesso
-        '400':
-          description: Dados inválidos
+          description: Projeto criado
         '401':
           description: Não autorizado
 
@@ -177,7 +221,7 @@ paths:
     get:
       tags:
         - Projetos
-      summary: Busca um projeto por ID
+      summary: Busca projeto por ID
       parameters:
         - in: path
           name: id
@@ -188,11 +232,12 @@ paths:
         '200':
           description: Projeto encontrado
         '404':
-          description: Projeto não encontrado
+          description: Não encontrado
+
     put:
       tags:
         - Projetos
-      summary: Atualiza um projeto
+      summary: Atualiza projeto
       security:
         - bearerAuth: []
       parameters:
@@ -203,21 +248,14 @@ paths:
             type: integer
       requestBody:
         required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ProjetoInput'
       responses:
         '200':
-          description: Projeto atualizado
-        '401':
-          description: Não autorizado
-        '404':
-          description: Projeto não encontrado
+          description: Atualizado
+
     delete:
       tags:
         - Projetos
-      summary: Remove um projeto
+      summary: Remove projeto
       security:
         - bearerAuth: []
       parameters:
@@ -228,24 +266,21 @@ paths:
             type: integer
       responses:
         '204':
-          description: Projeto removido
-        '401':
-          description: Não autorizado
-        '404':
-          description: Projeto não encontrado
+          description: Removido
 
   /tarefas:
     get:
       tags:
         - Tarefas
-      summary: Lista todas as tarefas
+      summary: Lista tarefas
       responses:
         '200':
           description: Lista de tarefas
+
     post:
       tags:
         - Tarefas
-      summary: Cria uma nova tarefa
+      summary: Cria tarefa
       security:
         - bearerAuth: []
       requestBody:
@@ -256,19 +291,15 @@ paths:
               $ref: '#/components/schemas/TarefaInput'
       responses:
         '201':
-          description: Tarefa criada com sucesso
-        '400':
-          description: Dados inválidos
+          description: Criado
         '401':
           description: Não autorizado
-        '404':
-          description: Projeto não encontrado
 
   /tarefas/{id}:
     get:
       tags:
         - Tarefas
-      summary: Busca uma tarefa por ID
+      summary: Busca tarefa por ID
       parameters:
         - in: path
           name: id
@@ -277,13 +308,12 @@ paths:
             type: integer
       responses:
         '200':
-          description: Tarefa encontrada
-        '404':
-          description: Tarefa não encontrada
+          description: Encontrado
+
     put:
       tags:
         - Tarefas
-      summary: Atualiza uma tarefa
+      summary: Atualiza tarefa
       security:
         - bearerAuth: []
       parameters:
@@ -292,23 +322,14 @@ paths:
           required: true
           schema:
             type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/TarefaInput'
       responses:
         '200':
-          description: Tarefa atualizada
-        '401':
-          description: Não autorizado
-        '404':
-          description: Tarefa não encontrada
+          description: Atualizado
+
     delete:
       tags:
         - Tarefas
-      summary: Remove uma tarefa
+      summary: Remove tarefa
       security:
         - bearerAuth: []
       parameters:
@@ -319,8 +340,4 @@ paths:
             type: integer
       responses:
         '204':
-          description: Tarefa removida
-        '401':
-          description: Não autorizado
-        '404':
-          description: Tarefa não encontrada
+          description: Removido
